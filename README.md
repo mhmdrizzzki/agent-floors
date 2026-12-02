@@ -2,18 +2,18 @@
 
 # 🏙️ agent-floors — a tower of AI-run companies
 
-Every floor is a business. Each business is staffed by **its own Pollinations agent** — not a shared chat call. Enter an office, hire that company's agent, and run its daily shift: the agent reports what it did, one result, and one decision that needs a human.
+Every floor is a business. Each business has **its own agent** — a persona (company + roles) with its own system prompt, not a shared chat call. Enter an office and run its daily shift: the agent reports what it did, one result, and one decision that needs a human.
 
 Built for quest [#17999](https://github.com/pollinations/pollinations/issues/17999).
 
-## The Pollinations agent layer
+## The agent layer
 | Step | Call |
 |---|---|
-| Hire the company's agent | `POST https://gen.pollinations.ai/account/agents` — `prompt_agent`, system prompt = the company's role, base model `deepseek/deepseek-v4-flash` |
-| Run the daily shift | `POST https://gen.pollinations.ai/v1/chat/completions` with the agent's callable `model` |
+| Run the daily shift | `POST https://gen.pollinations.ai/v1/chat/completions` with a per-floor `system` prompt (company + roles), base model `deepseek/deepseek-v4-flash` |
+| Pay | the visitor's scoped BYOP key (5 Pollen, 7 days, text only) |
 | Browse the building | static list + the agent's own stored reports |
 
-Both live in the root-level [`pollinations-client.js`](./pollinations-client.js) as `createAgent()` and `runAgent()`.
+Each floor's persona lives in `floorAgent()` in `index.html`; the optional managed-agent helpers remain in [`pollinations-client.js`](./pollinations-client.js).
 
 ## Paying with your own Pollen
 ```html

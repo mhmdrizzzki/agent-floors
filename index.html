@@ -75,7 +75,7 @@
 <footer>
   <a class="badge" href="https://pollinations.ai">🌸 Made with pollinations.ai</a> ·
   Bring your own Pollen — every AI agent here runs on <b>your</b> key, your Pollen. ·
-  <a href="https://github.com/mhmdrizzzki/towers">source</a>
+  <a href="https://github.com/mhmdrizzzki/agent-floors">source</a>
 </footer>
 
 <script>
@@ -140,7 +140,7 @@ function openOffice(i) {
   body.innerHTML = `
     <h2>Floor ${i+1} — ${f.name}</h2>
     <p class="sub">${f.tagline} · staff: ${f.roles}</p>
-    <div class="row"><span class="tag">🤖 agents: managed Pollinations agents (/account/agents)</span><span class="tag">💸 run on YOUR pollen (BYOP)</span><span class="tag" id="agentState"></span></div>
+    <div class="row"><span class="tag">🤖 each floor: its own agent persona</span><span class="tag">💸 run on YOUR pollen (BYOP)</span><span class="tag" id="agentState"></span></div>
     <div class="feed" id="feed">${logs.slice(-3).map(l => `<div>${l}</div><hr style="border-color:var(--line);opacity:.3">`).join("") || "No daily reports yet. Run the morning stand-up — the agents do today's work and bring you the results."}</div>
     <div class="row">
       <button class="btn" id="runBtn" onclick="runAgents(${i})">▶ Run today's agent shift</button>
@@ -152,6 +152,7 @@ function closeOffice() { document.getElementById("office").classList.remove("on"
 
 async function runAgents(i) {
   const f = FLOORS[i];
+  const agent = floorAgent(f);
   const btn = document.getElementById("runBtn"), feed = document.getElementById("feed");
   if (!getKey()) { feed.textContent = "⚠ Connect your Pollinations API key first (top right) — agents bill your own Pollen."; return; }
   btn.disabled = true; btn.textContent = "⏳ agents working…";
@@ -164,7 +165,10 @@ async function runAgents(i) {
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + getKey() },
       body: JSON.stringify({
         model: agent.model,
-        messages: [{ role: "user", content: "Write today's 3-line shift report: what the agents did, one result, one decision needed from the human owner. Concise." }],
+        messages: [
+          { role: "system", content: agent.system },
+          { role: "user", content: "Write today's 3-line shift report: what the agents did, one result, one decision needed from the human owner. Concise." },
+        ],
         max_tokens: 220,
       }),
     });
@@ -184,7 +188,16 @@ async function runAgents(i) {
   btn.disabled = false; btn.textContent = "▶ Run today's agent shift";
 }
 
-@@HIRE@@
+// ---------- agents ----------
+// Each floor has its own agent: a persona (company + roles) that runs on the
+// visitor's own Pollen through their scoped BYOP key. No shared chat history.
+const AGENT_MODEL = "deepseek/deepseek-v4-flash";
+function floorAgent(f) {
+  return {
+    model: AGENT_MODEL,
+    system: `You are the staff agent of "${f.name}", a company that does ${f.tagline}. Your roles: ${f.roles}. Report to the human owner in plain, concrete language.`,
+  };
+}
 
 // ---------- rent ----------
 function renderRent(i) {
